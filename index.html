@@ -1,184 +1,163 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rahib Hyder · Chemical Engineering at UC Berkeley</title>
-<meta name="description" content="I'm Rahib Hyder, a chemical engineering undergraduate at UC Berkeley interested in nanoparticles, computational screening and STEM education.">
-<style>
-/* COLORS — edit these to customize the page */
-:root{--paper:#faf9f3;--ink:#17253e;--blue:#204ec3;--line:#d5d8d6;--muted:#49576a}
-*{box-sizing:border-box}
-body{margin:0 auto;padding:0 min(6%,75px);max-width:1220px;background:var(--paper);color:var(--ink);font:17px/1.65 Arial,sans-serif}
-a{color:inherit;text-underline-offset:5px}
-a:hover,summary:hover{color:var(--blue)}
-:focus-visible{outline:3px solid var(--blue);outline-offset:5px}
-header,nav,.brand,footer,.links,figcaption,summary{display:flex;align-items:center}
-header,footer,figcaption{justify-content:space-between}
-header{padding:30px 0;border-bottom:1px solid var(--line)}
-.brand{gap:10px;font:bold 23px Georgia,serif;letter-spacing:-1px}
-.brand svg{width:32px;color:var(--blue)}
-nav,.links{gap:30px;font-size:15px}
-header a{text-decoration:none}
-nav a:hover{text-decoration:underline}
-h1,h2,h3{font:normal 1em/1.1 Georgia,'Times New Roman',serif;margin:0;letter-spacing:-.045em}
-h1{font-size:clamp(58px,6.5vw,84px);margin:0 0 24px}
-em,.links a,summary::after{color:var(--blue)}
-p{margin:0 0 18px;color:var(--muted)}
-strong{font-weight:600;color:var(--ink)}
-.intro{display:grid;grid-template-columns:1.22fr 1fr;gap:5%;align-items:center;padding:70px 0 76px}
-.links{margin-top:30px;gap:24px}
-.links a{font-weight:bold;text-decoration-thickness:1px}
-figure{margin:0;min-width:0}
-canvas{display:block;width:100%;height:auto;aspect-ratio:1.15;cursor:grab;touch-action:pan-y;background:radial-gradient(#cbd2df .85px,transparent 1px) center/16px 16px;mask-image:radial-gradient(ellipse,#000 60%,transparent 85%)}
-canvas:active{cursor:grabbing}
-figcaption,.label,footer{font:12px/1.5 'Courier New',monospace;color:var(--muted)}
-figcaption{justify-content:center;gap:12px;margin-top:12px}
-button{background:none;border:0;color:var(--blue);font:inherit;text-decoration:underline;text-underline-offset:3px;padding:6px;cursor:pointer}
-section{scroll-margin-top:20px}
-.block{padding:42px 0 56px;border-top:1px solid var(--line);display:grid;grid-template-columns:30% 1fr;gap:4%}
-.label{letter-spacing:.1em;text-transform:uppercase;color:var(--blue);margin-bottom:10px;display:block}
-h2{font-size:42px}
-details+details{border-top:1px solid var(--line)}
-summary{list-style:none;gap:20px;padding:23px 0;cursor:pointer}
-summary::-webkit-details-marker{display:none}
-summary::after{content:'+';font:26px Arial;margin-left:auto}
-details[open] summary::after{content:'−'}
-summary svg{width:46px;flex-shrink:0;color:var(--blue)}
-h3{font-size:clamp(22px,2.2vw,29px);letter-spacing:-.025em}
-details p{margin:0 32px 24px 66px}
-footer{border-top:1px solid var(--line);padding:26px 0 40px}
-@media(max-width:790px){
-body{font-size:16px;max-width:660px}
-.intro,.block{grid-template-columns:1fr;gap:26px;padding:42px 0}
-figure{width:min(100%,380px);margin:auto}
-header{padding:20px 0}
-nav{gap:15px;font-size:14px}
-.brand{font-size:20px;gap:6px}
-.brand svg{width:25px}
-h1{font-size:clamp(42px,11.8vw,66px)}
-h2{font-size:36px}
-summary{gap:12px;padding:18px 0}
-summary svg{width:36px}
-details p{margin:0 0 20px}
-}
-@media(max-width:480px){nav a:nth-child(2){display:none}}
-</style>
+  <meta charset="UTF-8">
+
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+  <meta name="description"
+        content="Rahib Hyder, Chemical Engineering at UC Berkeley.">
+
+  <title>Rahib Hyder</title>
+
+  <link rel="stylesheet" href="style.css">
 </head>
-<body id="top">
-<header>
-  <a class="brand" href="#top">
-    <svg viewBox="-20 -20 40 40" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
-      <path id="rays" d="M0 -19V19M-19 0H19M-13.4 -13.4L13.4 13.4M-13.4 13.4L13.4 -13.4"/>
-      <use href="#rays" transform="rotate(22.5)"/>
-    </svg>Rahib Hyder
-  </a>
-  <nav><a href="#research">Research</a><a href="#outreach">Outreach</a><a href="#contact">Contact</a></nav>
-</header>
-<main>
-  <!-- BIO — edit the paragraphs here -->
-  <section class="intro">
-    <div>
+
+<body>
+
+  <!-- NAVIGATION -->
+
+  <header>
+
+    <a href="index.html" class="brand">
+      Rahib Hyder
+    </a>
+
+    <nav>
+      <a href="index.html" class="active" aria-current="page">
+        About
+      </a>
+
+      <!-- <a href="research.html">Research</a> -->
+
+      <a href="scioly.html">Science Olympiad</a>
+      <a href="thoughts.html">Thoughts</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+
+  </header>
+
+
+  <!-- HOMEPAGE -->
+
+  <main>
+
+    <section class="intro">
+
       <h1>Hi, I’m <em>Rahib.</em></h1>
-      <p>I’m a chemical engineering undergraduate at <strong>UC Berkeley</strong>. I’m curious about how the size and arrangement of nanoparticles change the way a material behaves.</p>
-      <p>My research has taken me from making nanoparticles in the lab to screening peptides on a computer. Outside the lab, I help run STEM tournaments for high school students.</p>
-      <div class="links"><a href="#research">Explore my work ↓</a><a href="https://github.com/rahibhyder">GitHub ↗</a></div>
+
+      <p>
+        I'm an undergraduate studying chemical engineering, astrophysics, and materials science at
+        <a href="https://www.berkeley.edu/"
+           target="_blank"
+           rel="noopener">
+          UC Berkeley</a>.
+        I'm particularly interested in nanomaterials,
+        computational chemistry, and the intersection of
+        chemistry and materials science.
+      </p>
+
+      <p>
+        more research stuff maybe
+      </p>
+
+      <p>
+        Outside of research, I spend a lot of my time organizing
+        tournaments and writing tests for
+        <a href="scioly.html">Science Olympiad</a>.
+      </p>
+
+    </section>
+
+
+    <!--
+    ==========================================
+    RESEARCH SECTION — CURRENTLY DISABLED
+
+    Remove the surrounding HTML comment
+    markers when you want to display it again.
+    ==========================================
+
+    <section class="content-section" id="research">
+
+      <h2>Research</h2>
+
+      <details>
+        <summary>
+          Nanoparticles &amp; material properties
+        </summary>
+
+        <p>
+          After hours of sputtering and annealing, I
+          calculated a 3% yield. I thought I'd made
+          a mistake until my mentor told me the usual
+          range was 2–7%. That conversation got me
+          thinking about what else I could measure.
+          How might particle size and arrangement
+          affect a material's electrical and mechanical
+          properties?
+        </p>
+      </details>
+
+      <details>
+        <summary>
+          Computational peptide screening
+        </summary>
+
+        <p>
+          I've used computational screening to compare
+          peptide candidates. What interests me most
+          is the decision that follows a screen.
+          Which candidates would I test in the lab,
+          and what evidence would change my mind?
+        </p>
+      </details>
+
+      <details>
+        <summary>
+          Nanoparticle release assays
+        </summary>
+
+        <p>
+          I've worked on developing assays to measure
+          release from nanoparticles. A question I
+          keep coming back to is how to tell whether
+          a change in the signal comes from the
+          particles or from the measurement itself.
+        </p>
+      </details>
+
+    </section>
+
+    -->
+
+
+    <!-- FUTURE INTERACTIVE FEATURE GOES HERE -->
+
+
+  </main>
+
+
+  <!-- FOOTER -->
+
+  <footer>
+
+    <span>© Rahib Hyder</span>
+
+    <div class="footer-links">
+      <a href="https://github.com/rahibhyder"
+         target="_blank"
+         rel="noopener">
+        GitHub ↗
+      </a>
+
+      <a href="contact.html">Get in touch ↗</a>
     </div>
-    <figure>
-      <canvas width="900" height="782" tabindex="0" aria-label="Illustration of a crystal cluster. Drag horizontally or use left and right arrow keys to rotate."></canvas>
-      <figcaption>Fig. 01 &nbsp; Crystal cluster · Drag to rotate <button type="button">Reset</button></figcaption>
-    </figure>
-  </section>
-  <!-- RESEARCH — each details element is one expandable entry -->
-  <section class="block" id="research">
-    <div><span class="label">01 / In the lab</span><h2>Research</h2></div>
-    <div>
-      <details>
-        <summary>
-          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M24 3L43 14V35L24 46L5 35V14ZM5 14L24 25L43 14M24 25V46M14 9L33 20V40M34 9L15 20V40M5 24L24 35L43 24"/></svg>
-          <h3>Nanoparticles &amp; material properties</h3>
-        </summary>
-        <p>After hours of sputtering and annealing, I calculated a 3% yield. I thought I’d made a mistake until my mentor told me the usual range was 2–7%. That conversation got me thinking about what else I could measure. How might particle size and arrangement affect a material’s electrical and mechanical properties?</p>
-      </details>
-      <details>
-        <summary>
-          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 32L15 16L27 30L41 12"/><g fill="var(--paper)"><circle cx="6" cy="32" r="4"/><circle cx="15" cy="16" r="6"/><circle cx="27" cy="30" r="6"/><circle cx="41" cy="12" r="4"/></g></svg>
-          <h3>Computational peptide screening</h3>
-        </summary>
-        <p>I’ve used computational screening to compare peptide candidates. What interests me most is the decision that follows a screen. Which candidates would I test in the lab, and what evidence would change my mind?</p>
-      </details>
-      <details>
-        <summary>
-          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M16 4H32M19 4V18L6 39Q4 44 10 44H38Q44 44 42 39L29 18V4M13 28Q18 25 24 28T35 28"/><circle cx="23" cy="35" r="2"/><circle cx="29" cy="39" r="1"/></svg>
-          <h3>Nanoparticle release assays</h3>
-        </summary>
-        <p>I’ve worked on developing assays to measure release from nanoparticles. A question I keep coming back to is how to tell whether a change in the signal comes from the particles or from the measurement itself.</p>
-      </details>
-    </div>
-  </section>
-  <section class="block" id="outreach">
-    <div><span class="label">02 / Beyond the lab</span><h2>Outreach</h2></div>
-    <div><p>I help organize large STEM tournaments. I think a lot about the student walking into their first competition. How do we make a difficult problem feel like an invitation to try something new?</p>
-    <p>I want students to leave with a question they’re still excited to work on when they get home.</p></div>
-  </section>
-  <section class="block" id="contact">
-    <div><span class="label">03 / Contact</span><h2>Say hello</h2></div>
-    <div><p>I’d love to hear what you’re working on, especially if it involves materials science or getting more students excited about STEM.</p>
-    <div class="links">
-      <!-- CONTACT — replace the example address and remove the comment markers on the next line to show your email -->
-      <!-- <a href="mailto:you@example.com">Email me ↗</a> -->
-      <a href="https://github.com/rahibhyder">GitHub ↗</a>
-    </div></div>
-  </section>
-</main>
-<footer>© Rahib Hyder <a href="#top">Back to top ↑</a></footer>
-<script>
-// Illustrative close-packed cluster. Draw only on interaction.
-const canvas = document.querySelector('canvas');
-const ctx = canvas.getContext('2d');
-const points = [];
-for(let x=-3;x<=3;x++) for(let y=-3;y<=3;y++) for(let z=-3;z<=3;z++){
-  if((x+y+z)%2===0 && Math.abs(x)+Math.abs(y)+Math.abs(z)<=4)
-    points.push([x,y,z]);
-}
-let angle = .57, tilt = .42;
-function draw(){
-  ctx.clearRect(0,0,900,782);
-  const a=Math.cos(angle), b=Math.sin(angle), c=Math.cos(tilt), d=Math.sin(tilt);
-  const view=points.map(([x,y,z])=>{
-    const depth=x*b+z*a;
-    return [x*a-z*b,y*c-depth*d,y*d+depth*c,x===2&&y===0&&z===2];
-  });
-  view.sort((p,q)=>p[2]-q[2]);
-  for(const [u,v,w,gold] of view){
-    const x=450+u*96, y=391+v*96, r=68;
-    const g=ctx.createRadialGradient(x-26,y-32,2,x-13,y-16,87);
-    const colors=gold?['#fff8da','#ffcd5c','#ed8518','#a23e06']:['#edf7ff','#91baff','#2659da','#08216e'];
-    colors.forEach((color,i)=>g.addColorStop([0,.27,.66,1][i],color));
-    ctx.fillStyle=g;
-    ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='rgba(4,21,82,'+Math.max(0,(2-w)*.105)+')';ctx.fill();
-  }
-}
-let drag;
-canvas.onpointerdown=e=>{
-  canvas.setPointerCapture(e.pointerId);
-  drag={x:e.clientX,y:e.clientY,angle,tilt};
-};
-canvas.onpointermove=e=>{
-  if(!drag)return;
-  angle=drag.angle+(e.clientX-drag.x)*.012;
-  tilt=drag.tilt-(e.clientY-drag.y)*.012;
-  draw();
-};
-canvas.onlostpointercapture=()=>drag=null;
-canvas.onkeydown=e=>{
-  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
-    e.preventDefault();angle+=e.key==='ArrowLeft'?-.15:.15;draw();
-  }
-};
-document.querySelector('button').onclick=()=>{angle=.57;tilt=.42;draw()};
-draw();
-</script>
+
+  </footer>
+
 </body>
+
 </html>
