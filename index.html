@@ -17,6 +17,12 @@
 
 <body>
 
+  <!-- BROWNIAN MOTION BACKGROUND -->
+
+  <canvas id="brownian-canvas"
+          aria-hidden="true">
+  </canvas>
+
   <!-- NAVIGATION -->
 
   <header>
@@ -48,31 +54,34 @@
       <h1>Hi, I’m <em>Rahib.</em></h1>
 
       <p>
-        I'm an undergraduate studying chemical engineering, astrophysics, and materials science at
+        I'm a freshman undergraduate studying chemical engineering, astrophysics, and materials science at
         <a href="https://www.berkeley.edu/"
            target="_blank"
            rel="noopener">
           UC Berkeley</a>.
-        I'm particularly interested in nanomaterials,
+        I've recently begun pursuing research in nanomaterials,
         computational chemistry, and the intersection of
         chemistry and materials science.
       </p>
 
       <p>
-        more research stuff maybe
+        I currently perform research in the AI Khan Lab, 
+        where I perform sputter deposition and thermal annealing. 
+        Additionally, I work on computational screening of epitope 
+        pepties using simulation software such as AlphaFold and PyRosetta.
       </p>
 
       <p>
-        Outside of research, I spend a lot of my time organizing
-        tournaments and writing tests for
-        <a href="scioly.html">Science Olympiad</a>.
+        Outside of research, I love contributing to different 
+        STEM programs, such as <a href="scioly.html">Science Olympiad</a>, 
+        Science Bowl, and the US Earth Science Olympiad.
       </p>
 
     </section>
 
     <section class="page-heading">
 
-      <h1>Reach <em>out!.</em></h1>
+      <h1>Reach <em>out!</em></h1>
 
       <p>
          I’m always down for a chat, feel free to reach out to any of my socials!
@@ -105,6 +114,126 @@
         </span>
 
         <a href="https://www.linkedin.com/in/rahib-hyder/">LinkedIn ↗</a>
+
+      </div>
+
+    </section>
+
+<!-- BROWNIAN MOTION CONTROLS -->
+
+    <section class="simulation">
+
+      <div class="simulation-heading">
+
+        <h2>Brownian motion</h2>
+
+        <div class="simulation-buttons">
+
+          <button id="pause-button" type="button">
+            Pause
+          </button>
+
+          <button id="reset-button" type="button">
+            Reset
+          </button>
+
+        </div>
+
+      </div>
+
+
+      <p class="simulation-description">
+        Play around with the particles in the background!
+      </p>
+
+
+      <div class="simulation-controls">
+
+        <!-- TEMPERATURE -->
+
+        <div class="control-group">
+
+          <div class="control-label">
+
+            <label for="temperature">
+              Temperature
+            </label>
+
+            <output id="temperature-value"
+                    for="temperature">
+              298 K
+            </output>
+
+          </div>
+
+          <input
+            type="range"
+            id="temperature"
+            min="100"
+            max="1000"
+            step="1"
+            value="298"
+          >
+
+        </div>
+
+
+        <!-- VISCOSITY -->
+
+        <div class="control-group">
+
+          <div class="control-label">
+
+            <label for="viscosity">
+              Viscosity
+            </label>
+
+            <output id="viscosity-value"
+                    for="viscosity">
+              1.0 mPa·s
+            </output>
+
+          </div>
+
+          <input
+            type="range"
+            id="viscosity"
+            min="0.1"
+            max="5"
+            step="0.1"
+            value="1"
+          >
+
+        </div>
+
+
+        <!-- PARTICLE RADIUS -->
+
+        <div class="control-group">
+
+          <div class="control-label">
+
+            <label for="radius">
+              Particle radius
+            </label>
+
+            <output id="radius-value"
+                    for="radius">
+              10 nm
+            </output>
+
+          </div>
+
+          <input
+            type="range"
+            id="radius"
+            min="1"
+            max="50"
+            step="1"
+            value="10"
+          >
+
+        </div>
 
       </div>
 
@@ -186,13 +315,12 @@
     <span>© Rahib Hyder</span>
 
     <div class="footer-links">
-      <a href="https://github.com/rahibhyder"
-         target="_blank"
-         rel="noopener">
-        GitHub ↗
-      </a>
 
-      <a href="contact.html">Get in touch ↗</a>
+      <p>Last updated: <span id="last-updated"></span></p>
+      <script>
+      const date = new Date(document.lastModified);
+      document.getElementById('last-updated').textContent = date.toLocaleDateString('en-US', {year: 'numeric', month: 'long', day: 'numeric'});
+      </script>
     </div>
 
   </footer>
