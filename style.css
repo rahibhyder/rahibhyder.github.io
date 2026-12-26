@@ -1521,3 +1521,205 @@ footer p {
   }
 
 }
+
+/* =========================================
+   INDIVIDUAL TEST CONTAINERS
+   ========================================= */
+
+.test-wrapper {
+
+  padding: 20px 0;
+
+  border-bottom: 1px solid var(--border);
+
+}
+
+.test-wrapper:last-child {
+
+  border-bottom: none;
+
+}
+
+.test-wrapper .test-entry {
+
+  padding: 0;
+
+  border-bottom: none;
+
+}
+
+
+/* =========================================
+   RESTRICTED TESTS
+   ========================================= */
+
+.test-restricted {
+
+  display: inline-block;
+
+  padding: 5px 12px;
+
+  border: 1px solid #d9d3ca;
+
+  border-radius: 6px;
+
+  background-color: #f2efe9;
+
+  color: #6b5b45;
+
+  font-size: 13px;
+
+  font-weight: 500;
+
+  line-height: 1.5;
+
+  white-space: normal;
+
+}
+
+.test-unavailable {
+
+  color: #687587;
+
+  font-size: 14px;
+
+  font-style: italic;
+
+}
+
+
+/* =========================================
+   COLLAPSIBLE COMMENTS
+   ========================================= */
+
+.test-comments {
+
+  margin-top: 10px;
+
+  padding: 0;
+
+  border: none;
+
+}
+
+.test-comments summary {
+
+  display: inline-flex;
+
+  align-items: center;
+
+  gap: 7px;
+
+  font-family: inherit;
+
+  font-size: 14px;
+
+  font-weight: 500;
+
+  color: var(--accent);
+
+  cursor: pointer;
+
+  list-style: none;
+
+  user-select: none;
+
+}
+
+.test-comments summary::-webkit-details-marker {
+
+  display: none;
+
+}
+
+.test-comments summary::before {
+
+  content: "▸";
+
+  display: inline-block;
+
+  font-size: 14px;
+
+  transition: transform 0.2s ease;
+
+}
+
+.test-comments[open] summary::before {
+
+  transform: rotate(90deg);
+
+}
+
+.test-comments summary:hover {
+
+  color: var(--accent-hover);
+
+}
+
+
+/* =========================================
+   COMMENT CONTENT
+   ========================================= */
+
+.test-comments-content {
+
+  max-width: 700px;
+
+  margin: 12px 0 4px;
+
+  padding: 12px 18px;
+
+  border-left: 3px solid #9aafd8;
+
+  border-radius: 0 6px 6px 0;
+
+  background-color: rgba(
+    49, 89, 184, 0.035
+  );
+
+}
+
+.test-comments-content p {
+
+  margin: 0 0 12px;
+
+  font-size: 15px;
+
+  line-height: 1.8;
+
+  color: #354052;
+
+}
+
+.test-comments-content p:last-child {
+
+  margin-bottom: 0;
+
+}
+
+
+/* =========================================
+   MOBILE FORMATTING
+   ========================================= */
+
+@media (max-width: 700px) {
+
+  .test-comments-content {
+
+    padding: 10px 14px;
+
+  }
+
+  .test-comments-content p {
+
+    font-size: 14px;
+
+  }
+
+  .test-restricted {
+
+    font-size: 12px;
+
+  }
+
+}
