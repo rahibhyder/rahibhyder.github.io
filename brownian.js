@@ -29,36 +29,36 @@
      Customize the appearance here.
      ======================================= */
 
-  const CONFIG = {
+const CONFIG = {
 
-    // Particle color (RGB)
-    color: "49, 89, 184",
+  // Particle color
+  color: "49, 89, 184",
 
-    // Particle transparency
-    minOpacity: 0.10,
-    maxOpacity: 0.32,
+  // Particle transparency
+  minOpacity: 0.15,
+  maxOpacity: 0.38,
 
-    // Particle density
-    pixelsPerParticle: 11500,
+  // Particle density
+  pixelsPerParticle: 8500,
 
-    // Minimum and maximum particle counts
-    minParticles: 25,
-    maxParticles: 200,
+  // Minimum and maximum particle counts
+  minParticles: 40,
+  maxParticles: 250,
 
-    // Default visual particle radius
-    baseSize: 2.4,
+  // Default visual particle radius
+  baseSize: 2.6,
 
-    // Physical-to-screen conversion
-    pixelsPerMicrometer: 1.4,
+  // Physical-to-screen conversion
+  pixelsPerMicrometer: 2.5,
 
-    // Cursor interaction
-    mouseRadius: 110,
-    mouseStrength: 110,
+  // Cursor interaction
+  mouseRadius: 130,
+  mouseStrength: 180,
 
-    // Limit canvas resolution for performance
-    maxPixelRatio: 2
+  // Rendering resolution
+  maxPixelRatio: 2
 
-  };
+};
 
 
   /* =======================================
