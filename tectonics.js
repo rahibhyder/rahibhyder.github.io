@@ -43,86 +43,81 @@
 
   const CONFIG = {
 
-    // Map colors
+  // Background color
 
-    background: "#faf9f5",
-
-    land: "rgba(115, 143, 175, 0.075)",
-
-    coastline: "rgba(93, 122, 157, 0.18)",
-
-    boundary: "rgba(65, 112, 167, 0.30)",
-
-    boundaryGlow: "rgba(65, 112, 167, 0.045)",
+  background: "#faf9f5",
 
 
-    // Seismic wave colors
+  // Geographic features
 
-    pWave: "52, 105, 180",
+  land: "rgba(105, 134, 170, 0.10)",
 
-    sWave: "190, 132, 53",
+  coastline: "rgba(80, 110, 150, 0.22)",
 
-    epicenter: "45, 83, 145",
+  boundary: "rgba(55, 100, 165, 0.36)",
 
-
-    // Wave visibility
-
-    pOpacity: 0.52,
-
-    sOpacity: 0.48,
+  boundaryGlow: "rgba(65, 112, 167, 0.04)",
 
 
-    // Wave duration in milliseconds
+  // Overall static map visibility
 
-    duration: 5500,
-
-
-    // Maximum wave radius in pixels
-
-    maxRadius: 220,
+  mapOpacity: 0.32,
 
 
-    // Maximum simultaneous earthquakes
+  // Seismic wave colors
 
-    maxEvents: 3,
+  pWave: "38, 89, 170",
 
+  sWave: "190, 125, 35",
 
-    // Click interactions
-
-    clickEvents: true,
-
-
-    // Scroll interactions
-
-    scrollEvents: true,
+  epicenter: "30, 65, 135",
 
 
-    // Minimum time between scroll events
+  // Seismic wave visibility
 
-    scrollCooldown: 15000,
+  pOpacity: 0.65,
 
-
-    // Initial earthquake on page load
-
-    initialEvent: false,
+  sOpacity: 0.60,
 
 
-    // Full-screen map scale
+  // Animation duration
 
-    mapScale: 1.04,
-
-
-    // Horizontal position of the map
-
-    centerLongitude: 0,
+  duration: 4500,
 
 
-    // Rendering resolution limit
+  // Maximum seismic wave radius
 
-    maxPixelRatio: 2
+  maxRadius: 260,
 
-  };
 
+  // Maximum simultaneous earthquakes
+
+  maxEvents: 5,
+
+
+  // Earthquakes only occur when clicking
+
+  clickEvents: true,
+
+  scrollEvents: false,
+
+  scrollCooldown: 15000,
+
+  initialEvent: false,
+
+
+  // Map positioning
+
+  mapScale: 1.04,
+
+  centerLongitude: -160,
+
+
+  // Rendering resolution
+
+  maxPixelRatio: 2
+
+};
 
   /* =======================================
      GEOGRAPHIC DATA
@@ -621,11 +616,11 @@
      CREATE AN EARTHQUAKE
      ======================================= */
 
-  function createEvent(x, y) {
+function createEvent(x, y) {
 
-    if (!mapReady) return;
+  if (!width || !height) return;
 
-    if (reducedMotion.matches) return;
+  if (reducedMotion.matches) return;
 
 
     events.push({
@@ -816,7 +811,7 @@
 
       CONFIG.pOpacity * fade,
 
-      1.3
+      1.7
 
     );
 
@@ -835,7 +830,7 @@
 
       CONFIG.sOpacity * fade,
 
-      1.2
+      1.5
 
     );
 
@@ -942,35 +937,53 @@
 
   function render(now) {
 
-    if (!width || !height) return;
+  if (!width || !height) return;
 
 
-    ctx.clearRect(0, 0, width, height);
+  // Clear the previous frame
+
+  ctx.clearRect(0, 0, width, height);
 
 
-    ctx.drawImage(
+  // Draw the off-white background
 
-      mapCanvas,
+  ctx.fillStyle = CONFIG.background;
 
-      0,
-
-      0,
-
-      width,
-
-      height
-
-    );
+  ctx.fillRect(0, 0, width, height);
 
 
-    events.forEach(event => {
+  // Draw the geographic map at reduced opacity
 
-      drawEvent(event, now);
+  ctx.save();
 
-    });
+  ctx.globalAlpha = CONFIG.mapOpacity;
 
-  }
+  ctx.drawImage(
 
+    mapCanvas,
+
+    0,
+
+    0,
+
+    width,
+
+    height
+
+  );
+
+  ctx.restore();
+
+
+  // Draw seismic waves at their own opacity
+
+  events.forEach(event => {
+
+    drawEvent(event, now);
+
+  });
+
+}
 
   /* =======================================
      ANIMATION LOOP
@@ -1017,46 +1030,28 @@
   }
 
 
-  /* =======================================
-     CLICK INTERACTION
-     ======================================= */
+ /* =======================================
+   CLICK ANYWHERE TO GENERATE AN EARTHQUAKE
+   ======================================= */
 
-  document.addEventListener("click", event => {
+document.addEventListener(
+
+  "click",
+
+  function (event) {
 
     if (!CONFIG.clickEvents) return;
-
-    if (!mapReady) return;
 
     if (reducedMotion.matches) return;
 
 
-    // Ignore navigation and interactive UI.
+    // Ignore keyboard-generated clicks
 
-    if (
-
-      event.target.closest(
-
-        "a, button, input, textarea, " +
-        "select, summary, label, " +
-        "[contenteditable], [role='button']"
-
-      )
-
-    ) {
-
-      return;
-
-    }
+    if (event.detail === 0) return;
 
 
-    // Ignore text selections.
-
-    if (window.getSelection()?.toString()) {
-
-      return;
-
-    }
-
+    // Generate a seismic event at the
+    // exact location of the click.
 
     createEvent(
 
@@ -1066,8 +1061,17 @@
 
     );
 
-  });
+  },
 
+  {
+
+    capture: true,
+
+    passive: true
+
+  }
+
+);
 
   /* =======================================
      SCROLL INTERACTION
