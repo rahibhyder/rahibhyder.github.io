@@ -116,126 +116,135 @@
 
     </section>
 
-<!-- BROWNIAN MOTION CONTROLS -->
+<!-- ======================================
+     TECTONIC PLATES & SEISMIC WAVES
+     ====================================== -->
 
-    <section class="simulation">
+<section class="tectonics-section">
 
-      <div class="simulation-heading">
+  <div class="tectonics-heading">
 
-        <h2>Brownian motion</h2>
+    <h2>A little seismology.</h2>
 
-        <div class="simulation-buttons">
+    <button id="seismic-reset" type="button">
+      Reset
+    </button>
 
-          <button id="pause-button" type="button">
-            Pause
-          </button>
+  </div>
 
-          <button id="reset-button" type="button">
-            Reset
-          </button>
-
-        </div>
-
-      </div>
+  <p class="tectonics-description">
+    Click anywhere on the map to generate a seismic event.
+  </p>
 
 
-      <p class="simulation-description">
-        Play around with the particles in the background!
-      </p>
+  <!-- INTERACTIVE MAP -->
+
+  <div class="tectonics-map">
+
+    <canvas
+      id="tectonics-canvas"
+      tabindex="0"
+      aria-label="Interactive world map of tectonic plate
+      boundaries. Click to generate seismic waves or
+      press Enter for a random seismic event.">
+    </canvas>
 
 
-      <div class="simulation-controls">
+    <!-- MAP STATUS -->
 
-        <!-- TEMPERATURE -->
+    <div class="map-status">
 
-        <div class="control-group">
+      <span class="status-dot"></span>
 
-          <div class="control-label">
+      <span id="seismic-status">
+        Loading map
+      </span>
 
-            <label for="temperature">
-              Temperature
-            </label>
-
-            <output id="temperature-value"
-                    for="temperature">
-              298 K
-            </output>
-
-          </div>
-
-          <input
-            type="range"
-            id="temperature"
-            min="100"
-            max="1000"
-            step="1"
-            value="298"
-          >
-
-        </div>
+    </div>
 
 
-        <!-- VISCOSITY -->
+    <!-- EPICENTER COORDINATES -->
 
-        <div class="control-group">
+    <div class="map-coordinates"
+         id="seismic-coordinates">
 
-          <div class="control-label">
+      —° N &nbsp; —° E
 
-            <label for="viscosity">
-              Viscosity
-            </label>
-
-            <output id="viscosity-value"
-                    for="viscosity">
-              1.0 mPa·s
-            </output>
-
-          </div>
-
-          <input
-            type="range"
-            id="viscosity"
-            min="0.1"
-            max="5"
-            step="0.1"
-            value="1"
-          >
-
-        </div>
+    </div>
 
 
-        <!-- PARTICLE RADIUS -->
+    <!-- MAP LEGEND -->
 
-        <div class="control-group">
+    <div class="map-legend">
 
-          <div class="control-label">
+      <span class="legend-item">
+        <span class="legend-line boundary-line"></span>
+        Plate boundary
+      </span>
 
-            <label for="radius">
-              Particle radius
-            </label>
+      <span class="legend-item">
+        <span class="legend-line p-wave-line"></span>
+        P-wave
+      </span>
 
-            <output id="radius-value"
-                    for="radius">
-              10 nm
-            </output>
+      <span class="legend-item">
+        <span class="legend-line s-wave-line"></span>
+        S-wave
+      </span>
 
-          </div>
+    </div>
 
-          <input
-            type="range"
-            id="radius"
-            min="1"
-            max="50"
-            step="1"
-            value="10"
-          >
+  </div>
 
-        </div>
 
-      </div>
+  <!-- OPTIONAL EXPLANATION -->
 
-    </section>
+  <details class="tectonics-explanation">
 
+    <summary>What's happening here?</summary>
+
+    <p>
+      Earth's lithosphere is divided into tectonic
+      plates that move relative to one another.
+      Many earthquakes occur along their boundaries
+      as accumulated stress is suddenly released.
+    </p>
+
+    <p>
+      The faster, blue rings represent primary
+      waves (P-waves), while the slower, gold rings
+      represent secondary waves (S-waves).
+    </p>
+
+    <p>
+      The map uses geographic plate boundary data.
+      The seismic waves are a simplified visual
+      representation rather than a real-time
+      earthquake simulation.
+    </p>
+
+    <p class="map-attribution">
+
+      Geographic data:
+      <a href="https://github.com/fraxen/tectonicplates"
+         target="_blank"
+         rel="noopener">
+        Peter Bird's PB2002 model
+      </a>
+
+      ·
+
+      <a href="https://www.naturalearthdata.com/"
+         target="_blank"
+         rel="noopener">
+        Natural Earth
+      </a>
+
+    </p>
+
+  </details>
+
+</section>
 
     <!--
     ==========================================
