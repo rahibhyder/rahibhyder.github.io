@@ -1,5 +1,5 @@
 /* =========================================
-   TECTONIC PLATES & SEISMIC WAVES
+   TECTONIC PLATE BACKGROUND
    Rahib Hyder
    ========================================= */
 
@@ -9,7 +9,7 @@
 
 
   /* =======================================
-     CANVAS
+     CANVAS SETUP
      ======================================= */
 
   const canvas = document.getElementById(
@@ -23,7 +23,7 @@
   if (!ctx) return;
 
 
-  // Static map stored separately
+  // Cache the static map separately.
 
   const mapCanvas = document.createElement(
     "canvas"
@@ -31,80 +31,95 @@
 
   const mapCtx = mapCanvas.getContext("2d");
 
-
-  /* =======================================
-     HTML ELEMENTS
-     ======================================= */
-
-  const statusText = document.getElementById(
-    "seismic-status"
-  );
-
-  const coordinates = document.getElementById(
-    "seismic-coordinates"
-  );
-
-  const resetButton = document.getElementById(
-    "seismic-reset"
-  );
+  if (!mapCtx) return;
 
 
   /* =======================================
-     CUSTOMIZATION
+     CONFIGURATION
+
+     Change these settings to customize
+     the appearance of the background.
      ======================================= */
 
   const CONFIG = {
 
-    // Background colors
+    // Map colors
 
-    ocean: "#0b1422",
+    background: "#faf9f5",
 
-    oceanCenter: "#101f32",
+    land: "rgba(115, 143, 175, 0.075)",
 
-    land: "#1b3045",
+    coastline: "rgba(93, 122, 157, 0.18)",
 
-    coastline: "#344d63",
+    boundary: "rgba(65, 112, 167, 0.30)",
 
-    grid: "rgba(145, 180, 215, 0.065)",
+    boundaryGlow: "rgba(65, 112, 167, 0.045)",
 
-    // Plate boundary colors
-
-    boundary: "rgba(92, 200, 178, 0.65)",
-
-    boundaryGlow: "rgba(92, 200, 178, 0.09)",
 
     // Seismic wave colors
 
-    pWave: "139, 202, 255",
+    pWave: "52, 105, 180",
 
-    sWave: "233, 187, 118",
+    sWave: "190, 132, 53",
 
-    epicenter: "230, 240, 255",
+    epicenter: "45, 83, 145",
 
-    // Animation duration in milliseconds
 
-    duration: 4800,
+    // Wave visibility
 
-    // Maximum wave radius as a fraction
-    // of the map width
+    pOpacity: 0.52,
 
-    maxRadius: 0.22,
+    sOpacity: 0.48,
+
+
+    // Wave duration in milliseconds
+
+    duration: 5500,
+
+
+    // Maximum wave radius in pixels
+
+    maxRadius: 220,
+
 
     // Maximum simultaneous earthquakes
 
-    maxEvents: 4,
+    maxEvents: 3,
 
-    // Enable occasional scroll-triggered events
+
+    // Click interactions
+
+    clickEvents: true,
+
+
+    // Scroll interactions
 
     scrollEvents: true,
 
+
     // Minimum time between scroll events
 
-    scrollCooldown: 9000,
+    scrollCooldown: 15000,
 
-    // Display map grid
 
-    showGrid: true
+    // Initial earthquake on page load
+
+    initialEvent: false,
+
+
+    // Full-screen map scale
+
+    mapScale: 1.04,
+
+
+    // Horizontal position of the map
+
+    centerLongitude: 0,
+
+
+    // Rendering resolution limit
+
+    maxPixelRatio: 2
 
   };
 
@@ -125,7 +140,7 @@
 
 
   /* =======================================
-     STATE
+     SIMULATION STATE
      ======================================= */
 
   let width = 0;
@@ -134,24 +149,36 @@
 
   let pixelRatio = 1;
 
+  let mapWidth = 0;
+
+  let mapHeight = 0;
+
+  let offsetX = 0;
+
+  let offsetY = 0;
+
   let landData = null;
 
   let plateData = null;
 
   let boundaryPoints = [];
 
+  let visibleBoundaryPoints = [];
+
   let events = [];
 
   let animationId = null;
 
-  let lastScrollEvent = -Infinity;
-
   let mapReady = false;
 
-  let mapVisible = false;
+  let lastScrollEvent = performance.now();
 
   let lastScrollY = window.scrollY;
 
+
+  /* =======================================
+     ACCESSIBILITY
+     ======================================= */
 
   const reducedMotion = window.matchMedia(
     "(prefers-reduced-motion: reduce)"
@@ -161,14 +188,20 @@
   /* =======================================
      MAP PROJECTION
 
-     Equirectangular projection
+     Preserves a 2:1 geographic aspect ratio.
      ======================================= */
 
   function project(lon, lat) {
 
-    const x = (lon + 180) / 360 * width;
+    const x =
+      ((lon + 180) / 360) *
+      mapWidth +
+      offsetX;
 
-    const y = (90 - lat) / 180 * height;
+    const y =
+      ((90 - lat) / 180) *
+      mapHeight +
+      offsetY;
 
     return [x, y];
 
@@ -177,9 +210,19 @@
 
   function unproject(x, y) {
 
-    const lon = x / width * 360 - 180;
+    let lon =
+      ((x - offsetX) / mapWidth) *
+      360 -
+      180;
 
-    const lat = 90 - y / height * 180;
+    const lat =
+      90 -
+      ((y - offsetY) / mapHeight) *
+      180;
+
+    // Normalize longitude.
+
+    lon = ((lon + 540) % 360) - 180;
 
     return [lon, lat];
 
@@ -187,44 +230,26 @@
 
 
   /* =======================================
-     FORMAT COORDINATES
-     ======================================= */
-
-  function formatCoordinates(lon, lat) {
-
-    const latitude =
-      Math.abs(lat).toFixed(1) +
-      "° " +
-      (lat >= 0 ? "N" : "S");
-
-    const longitude =
-      Math.abs(lon).toFixed(1) +
-      "° " +
-      (lon >= 0 ? "E" : "W");
-
-    return latitude + "   " + longitude;
-
-  }
-
-
-  /* =======================================
-     RESIZE CANVAS
+     RESIZE BACKGROUND
      ======================================= */
 
   function resizeCanvas() {
 
-    const rect = canvas.getBoundingClientRect();
+    width = window.innerWidth;
 
-    width = rect.width;
-
-    height = rect.height;
+    height = window.innerHeight;
 
     if (!width || !height) return;
 
+
     pixelRatio = Math.min(
+
       window.devicePixelRatio || 1,
-      2
+
+      CONFIG.maxPixelRatio
+
     );
+
 
     canvas.width = Math.round(
       width * pixelRatio
@@ -240,16 +265,52 @@
 
 
     ctx.setTransform(
+
       pixelRatio, 0,
+
       0, pixelRatio,
+
       0, 0
+
     );
 
     mapCtx.setTransform(
+
       pixelRatio, 0,
+
       0, pixelRatio,
+
       0, 0
+
     );
+
+
+    // Fill the viewport without stretching
+    // geographic features.
+
+    mapWidth = Math.max(
+
+      width,
+
+      height * 2
+
+    ) * CONFIG.mapScale;
+
+
+    mapHeight = mapWidth / 2;
+
+
+    offsetX =
+      (width - mapWidth) / 2 -
+      (CONFIG.centerLongitude / 360) *
+      mapWidth;
+
+
+    offsetY =
+      (height - mapHeight) / 2;
+
+
+    updateVisibleBoundaries();
 
     drawStaticMap();
 
@@ -259,95 +320,10 @@
 
 
   /* =======================================
-     OCEAN BACKGROUND
+     DRAW CONTINENTS
      ======================================= */
 
-  function drawOcean() {
-
-    const gradient =
-      mapCtx.createRadialGradient(
-
-        width / 2,
-
-        height / 2,
-
-        0,
-
-        width / 2,
-
-        height / 2,
-
-        width * 0.65
-
-      );
-
-    gradient.addColorStop(
-      0,
-      CONFIG.oceanCenter
-    );
-
-    gradient.addColorStop(
-      1,
-      CONFIG.ocean
-    );
-
-    mapCtx.fillStyle = gradient;
-
-    mapCtx.fillRect(0, 0, width, height);
-
-  }
-
-
-  /* =======================================
-     LATITUDE AND LONGITUDE GRID
-     ======================================= */
-
-  function drawGrid() {
-
-    if (!CONFIG.showGrid) return;
-
-    mapCtx.strokeStyle = CONFIG.grid;
-
-    mapCtx.lineWidth = 0.65;
-
-    mapCtx.beginPath();
-
-
-    // Longitude
-
-    for (let lon = -180; lon <= 180; lon += 30) {
-
-      const [x] = project(lon, 0);
-
-      mapCtx.moveTo(x, 0);
-
-      mapCtx.lineTo(x, height);
-
-    }
-
-
-    // Latitude
-
-    for (let lat = -90; lat <= 90; lat += 30) {
-
-      const [, y] = project(0, lat);
-
-      mapCtx.moveTo(0, y);
-
-      mapCtx.lineTo(width, y);
-
-    }
-
-    mapCtx.stroke();
-
-  }
-
-
-  /* =======================================
-     DRAW GEOGRAPHIC POLYGONS
-     ======================================= */
-
-  function drawPolygon(rings) {
+  function drawPolygon(rings, shift = 0) {
 
     mapCtx.beginPath();
 
@@ -359,11 +335,11 @@
 
         if (index === 0) {
 
-          mapCtx.moveTo(x, y);
+          mapCtx.moveTo(x + shift, y);
 
         } else {
 
-          mapCtx.lineTo(x, y);
+          mapCtx.lineTo(x + shift, y);
 
         }
 
@@ -373,26 +349,25 @@
 
     });
 
+
     mapCtx.fillStyle = CONFIG.land;
 
     mapCtx.fill("evenodd");
 
+
     mapCtx.strokeStyle = CONFIG.coastline;
 
-    mapCtx.lineWidth = 0.55;
+    mapCtx.lineWidth = 0.65;
 
     mapCtx.stroke();
 
   }
 
 
-  /* =======================================
-     DRAW CONTINENTS
-     ======================================= */
-
-  function drawLand() {
+  function drawLand(shift = 0) {
 
     if (!landData) return;
+
 
     landData.features.forEach(feature => {
 
@@ -400,16 +375,29 @@
 
       if (!geometry) return;
 
+
       if (geometry.type === "Polygon") {
 
-        drawPolygon(geometry.coordinates);
+        drawPolygon(
+
+          geometry.coordinates,
+
+          shift
+
+        );
 
       }
+
 
       if (geometry.type === "MultiPolygon") {
 
         geometry.coordinates.forEach(
-          drawPolygon
+
+          polygon => drawPolygon(
+            polygon,
+            shift
+          )
+
         );
 
       }
@@ -420,10 +408,10 @@
 
 
   /* =======================================
-     DRAW TECTONIC BOUNDARIES
+     DRAW FAULT AND PLATE BOUNDARY LINES
      ======================================= */
 
-  function drawBoundaryLine(points) {
+  function drawBoundaryLine(points, shift = 0) {
 
     let previousX = null;
 
@@ -432,8 +420,8 @@
       const [x, y] = project(lon, lat);
 
 
-      // Prevent lines crossing the entire map
-      // near the international date line.
+      // Avoid connecting across the
+      // international date line.
 
       if (
 
@@ -441,15 +429,15 @@
 
         previousX === null ||
 
-        Math.abs(x - previousX) > width / 2
+        Math.abs(x - previousX) > mapWidth / 2
 
       ) {
 
-        mapCtx.moveTo(x, y);
+        mapCtx.moveTo(x + shift, y);
 
       } else {
 
-        mapCtx.lineTo(x, y);
+        mapCtx.lineTo(x + shift, y);
 
       }
 
@@ -460,15 +448,16 @@
   }
 
 
-  function drawBoundaries() {
+  function drawBoundaries(shift = 0) {
 
     if (!plateData) return;
 
+
     mapCtx.save();
 
-    mapCtx.lineJoin = "round";
-
     mapCtx.lineCap = "round";
+
+    mapCtx.lineJoin = "round";
 
     mapCtx.beginPath();
 
@@ -479,18 +468,29 @@
 
       if (!geometry) return;
 
+
       if (geometry.type === "LineString") {
 
         drawBoundaryLine(
-          geometry.coordinates
+
+          geometry.coordinates,
+
+          shift
+
         );
 
       }
 
+
       if (geometry.type === "MultiLineString") {
 
         geometry.coordinates.forEach(
-          drawBoundaryLine
+
+          line => drawBoundaryLine(
+            line,
+            shift
+          )
+
         );
 
       }
@@ -498,24 +498,23 @@
     });
 
 
-    // Soft glow
+    // Very faint boundary glow
 
     mapCtx.strokeStyle = CONFIG.boundaryGlow;
 
-    mapCtx.lineWidth = 3.5;
+    mapCtx.lineWidth = 3;
 
     mapCtx.stroke();
 
 
-    // Main boundary lines
+    // Main tectonic boundaries
 
     mapCtx.strokeStyle = CONFIG.boundary;
 
-    mapCtx.lineWidth = width < 500
-      ? 0.65
-      : 0.95;
+    mapCtx.lineWidth = 0.95;
 
     mapCtx.stroke();
+
 
     mapCtx.restore();
 
@@ -523,48 +522,124 @@
 
 
   /* =======================================
-     BUILD STATIC MAP
+     CREATE STATIC BACKGROUND
      ======================================= */
 
   function drawStaticMap() {
 
     mapCtx.clearRect(0, 0, width, height);
 
-    drawOcean();
 
-    drawGrid();
+    mapCtx.fillStyle = CONFIG.background;
+
+    mapCtx.fillRect(0, 0, width, height);
+
+
+    // Draw the main map.
 
     drawLand();
 
     drawBoundaries();
 
+
+    // Repeat the map horizontally if
+    // the center longitude is adjusted.
+
+    if (offsetX > 0) {
+
+      drawLand(-mapWidth);
+
+      drawBoundaries(-mapWidth);
+
+    }
+
+    if (offsetX + mapWidth < width) {
+
+      drawLand(mapWidth);
+
+      drawBoundaries(mapWidth);
+
+    }
+
   }
 
 
   /* =======================================
-     CREATE SEISMIC EVENT
+     FIND VISIBLE TECTONIC BOUNDARIES
      ======================================= */
 
-  function createEvent(lon, lat) {
+  function updateVisibleBoundaries() {
+
+    visibleBoundaryPoints = [];
+
+
+    boundaryPoints.forEach(([lon, lat]) => {
+
+      const [x, y] = project(lon, lat);
+
+
+      for (const shift of [
+
+        -mapWidth,
+
+        0,
+
+        mapWidth
+
+      ]) {
+
+        const screenX = x + shift;
+
+
+        if (
+
+          screenX > 20 &&
+
+          screenX < width - 20 &&
+
+          y > 20 &&
+
+          y < height - 20
+
+        ) {
+
+          visibleBoundaryPoints.push([
+            screenX,
+            y
+          ]);
+
+        }
+
+      }
+
+    });
+
+  }
+
+
+  /* =======================================
+     CREATE AN EARTHQUAKE
+     ======================================= */
+
+  function createEvent(x, y) {
 
     if (!mapReady) return;
 
-    const event = {
+    if (reducedMotion.matches) return;
 
-      lon,
 
-      lat,
+    events.push({
+
+      x,
+
+      y,
 
       start: performance.now(),
 
-      magnitude: 0.75 + Math.random() * 0.25
+      strength: 0.75 + Math.random() * 0.25
 
-    };
+    });
 
-    events.push(event);
-
-
-    // Prevent excessive visual clutter
 
     if (events.length > CONFIG.maxEvents) {
 
@@ -573,33 +648,32 @@
     }
 
 
-    if (coordinates) {
+    // Update the optional coordinate display.
 
-      coordinates.textContent =
-        formatCoordinates(lon, lat);
+    const coordinateDisplay =
+      document.getElementById(
+        "seismic-coordinates"
+      );
 
-    }
+    if (coordinateDisplay) {
 
-    if (statusText) {
+      const [lon, lat] = unproject(x, y);
 
-      statusText.textContent =
-        "Seismic event";
+      const latitude =
+        Math.abs(lat).toFixed(1) +
+        "° " +
+        (lat >= 0 ? "N" : "S");
 
-    }
+      const longitude =
+        Math.abs(lon).toFixed(1) +
+        "° " +
+        (lon >= 0 ? "E" : "W");
 
-
-    if (reducedMotion.matches) {
-
-      // Display a stationary wave diagram
-      // for users who prefer reduced motion.
-
-      events = [event];
-
-      render(event.start + CONFIG.duration * 0.3);
-
-      return;
+      coordinateDisplay.textContent =
+        latitude + " · " + longitude;
 
     }
+
 
     startAnimation();
 
@@ -607,26 +681,33 @@
 
 
   /* =======================================
-     RANDOM PLATE BOUNDARY EVENT
+     GENERATE A RANDOM EARTHQUAKE
+
+     Selects a location along an actual
+     visible tectonic boundary.
      ======================================= */
 
   function randomBoundaryEvent() {
 
-    if (!boundaryPoints.length) return;
+    if (!visibleBoundaryPoints.length) return;
 
     const index = Math.floor(
-      Math.random() * boundaryPoints.length
+
+      Math.random() *
+      visibleBoundaryPoints.length
+
     );
 
-    const [lon, lat] = boundaryPoints[index];
+    const [x, y] =
+      visibleBoundaryPoints[index];
 
-    createEvent(lon, lat);
+    createEvent(x, y);
 
   }
 
 
   /* =======================================
-     DRAW INDIVIDUAL WAVE
+     DRAW A SINGLE WAVE
      ======================================= */
 
   function drawRing(
@@ -647,15 +728,23 @@
 
     if (radius <= 0 || opacity <= 0) return;
 
+
     ctx.beginPath();
 
     ctx.arc(
+
       x,
+
       y,
+
       radius,
+
       0,
+
       Math.PI * 2
+
     );
+
 
     ctx.strokeStyle =
       `rgba(${color}, ${opacity})`;
@@ -668,7 +757,7 @@
 
 
   /* =======================================
-     DRAW SEISMIC EVENT
+     DRAW SEISMIC RIPPLES
      ======================================= */
 
   function drawEvent(event, now) {
@@ -678,137 +767,146 @@
     const progress =
       elapsed / CONFIG.duration;
 
+
     if (progress < 0 || progress >= 1) {
 
       return;
 
     }
 
-    const [x, y] = project(
-      event.lon,
-      event.lat
-    );
-
-
-    const maxRadius =
-      width *
-      CONFIG.maxRadius *
-      event.magnitude;
-
 
     const fade = Math.pow(
       1 - progress,
-      1.35
+      1.3
     );
 
 
-    // P-waves travel faster.
+    const maximumRadius = Math.min(
 
-    const pRadius = maxRadius * progress;
+      CONFIG.maxRadius,
 
+      width * 0.35
 
-    // Simplified S-wave speed ratio.
-
-    const sRadius = pRadius * 0.57;
-
-
-    // Repeat near map edges.
-
-    const centers = [x];
-
-    if (x - pRadius < 0) {
-
-      centers.push(x + width);
-
-    }
-
-    if (x + pRadius > width) {
-
-      centers.push(x - width);
-
-    }
+    ) * event.strength;
 
 
-    centers.forEach(centerX => {
+    // Faster primary wave
+
+    const pRadius =
+      maximumRadius * progress;
 
 
-      // Primary wave
+    // Slower secondary wave
 
-      drawRing(
-        centerX,
-        y,
-        pRadius,
-        CONFIG.pWave,
-        0.78 * fade,
-        1.15
-      );
+    const sRadius =
+      pRadius * 0.57;
 
 
-      // Fainter trailing P-wave
+    // Primary wave
 
-      drawRing(
-        centerX,
-        y,
-        pRadius * 0.88,
-        CONFIG.pWave,
-        0.24 * fade,
-        0.8
-      );
+    drawRing(
 
+      event.x,
 
-      // Secondary wave
+      event.y,
 
-      drawRing(
-        centerX,
-        y,
-        sRadius,
-        CONFIG.sWave,
-        0.75 * fade,
-        1.15
-      );
+      pRadius,
+
+      CONFIG.pWave,
+
+      CONFIG.pOpacity * fade,
+
+      1.3
+
+    );
 
 
-      // Fainter trailing S-wave
+    // Secondary wave
 
-      drawRing(
-        centerX,
-        y,
-        sRadius * 0.84,
-        CONFIG.sWave,
-        0.22 * fade,
-        0.8
-      );
+    drawRing(
 
-    });
+      event.x,
+
+      event.y,
+
+      sRadius,
+
+      CONFIG.sWave,
+
+      CONFIG.sOpacity * fade,
+
+      1.2
+
+    );
+
+
+    // Subtle trailing primary wave
+
+    drawRing(
+
+      event.x,
+
+      event.y,
+
+      pRadius * 0.86,
+
+      CONFIG.pWave,
+
+      0.16 * fade,
+
+      0.8
+
+    );
 
 
     // Epicenter glow
 
     const glow = ctx.createRadialGradient(
 
-      x, y, 0,
+      event.x,
 
-      x, y, 13
+      event.y,
 
-    );
-
-    glow.addColorStop(
       0,
-      `rgba(${CONFIG.epicenter}, ${0.45 * fade})`
+
+      event.x,
+
+      event.y,
+
+      14
+
+    );
+
+
+    glow.addColorStop(
+
+      0,
+
+      `rgba(${CONFIG.epicenter}, ${0.25 * fade})`
+
     );
 
     glow.addColorStop(
+
       1,
+
       `rgba(${CONFIG.epicenter}, 0)`
+
     );
+
 
     ctx.fillStyle = glow;
 
     ctx.fillRect(
-      x - 13,
-      y - 13,
-      26,
-      26
+
+      event.x - 14,
+
+      event.y - 14,
+
+      28,
+
+      28
+
     );
 
 
@@ -817,15 +915,21 @@
     ctx.beginPath();
 
     ctx.arc(
-      x,
-      y,
-      2.3,
+
+      event.x,
+
+      event.y,
+
+      2.5,
+
       0,
+
       Math.PI * 2
+
     );
 
     ctx.fillStyle =
-      `rgba(${CONFIG.epicenter}, ${fade})`;
+      `rgba(${CONFIG.epicenter}, ${0.75 * fade})`;
 
     ctx.fill();
 
@@ -833,14 +937,16 @@
 
 
   /* =======================================
-     RENDER MAP AND EVENTS
+     RENDER BACKGROUND
      ======================================= */
 
   function render(now) {
 
     if (!width || !height) return;
 
+
     ctx.clearRect(0, 0, width, height);
+
 
     ctx.drawImage(
 
@@ -856,6 +962,7 @@
 
     );
 
+
     events.forEach(event => {
 
       drawEvent(event, now);
@@ -868,34 +975,31 @@
   /* =======================================
      ANIMATION LOOP
 
-     Runs only during seismic events.
+     Stops completely when no seismic
+     events are active.
      ======================================= */
 
   function animate(now) {
 
     animationId = null;
 
+
     events = events.filter(event => {
 
-      return now - event.start < CONFIG.duration;
+      return now - event.start <
+        CONFIG.duration;
 
     });
 
+
     render(now);
+
 
     if (events.length > 0) {
 
       animationId = requestAnimationFrame(
         animate
       );
-
-    } else {
-
-      if (statusText) {
-
-        statusText.textContent = "Ready";
-
-      }
 
     }
 
@@ -917,74 +1021,50 @@
      CLICK INTERACTION
      ======================================= */
 
-  canvas.addEventListener("click", event => {
+  document.addEventListener("click", event => {
 
-    const rect = canvas.getBoundingClientRect();
+    if (!CONFIG.clickEvents) return;
 
-    const x = event.clientX - rect.left;
+    if (!mapReady) return;
 
-    const y = event.clientY - rect.top;
-
-    const [lon, lat] = unproject(x, y);
-
-    createEvent(lon, lat);
-
-  });
+    if (reducedMotion.matches) return;
 
 
-  /* =======================================
-     KEYBOARD INTERACTION
-     ======================================= */
-
-  canvas.addEventListener("keydown", event => {
+    // Ignore navigation and interactive UI.
 
     if (
 
-      event.key === "Enter" ||
+      event.target.closest(
 
-      event.key === " "
+        "a, button, input, textarea, " +
+        "select, summary, label, " +
+        "[contenteditable], [role='button']"
+
+      )
 
     ) {
 
-      event.preventDefault();
-
-      randomBoundaryEvent();
+      return;
 
     }
 
-  });
 
+    // Ignore text selections.
 
-  /* =======================================
-     RESET BUTTON
-     ======================================= */
+    if (window.getSelection()?.toString()) {
 
-  resetButton?.addEventListener("click", () => {
-
-    events = [];
-
-    if (animationId !== null) {
-
-      cancelAnimationFrame(animationId);
-
-      animationId = null;
+      return;
 
     }
 
-    if (coordinates) {
 
-      coordinates.textContent =
-        "—° N   —° E";
+    createEvent(
 
-    }
+      event.clientX,
 
-    if (statusText && mapReady) {
+      event.clientY
 
-      statusText.textContent = "Ready";
-
-    }
-
-    render(performance.now());
+    );
 
   });
 
@@ -993,51 +1073,13 @@
      SCROLL INTERACTION
      ======================================= */
 
-  const observer = new IntersectionObserver(
-
-    entries => {
-
-      entries.forEach(entry => {
-
-        mapVisible =
-          entry.isIntersecting &&
-          entry.intersectionRatio >= 0.4;
-
-      });
-
-    },
-
-    {
-
-      threshold: [0, 0.4, 1]
-
-    }
-
-  );
-
-  observer.observe(canvas);
-
-
   window.addEventListener(
 
     "scroll",
 
     () => {
 
-      const currentScrollY = window.scrollY;
-
-      const distance = Math.abs(
-        currentScrollY - lastScrollY
-      );
-
-      if (distance < 30) return;
-
-      lastScrollY = currentScrollY;
-
-
       if (!CONFIG.scrollEvents) return;
-
-      if (!mapVisible) return;
 
       if (!mapReady) return;
 
@@ -1046,7 +1088,20 @@
       if (events.length > 0) return;
 
 
+      const currentY = window.scrollY;
+
+      const distance = Math.abs(
+        currentY - lastScrollY
+      );
+
+
+      if (distance < 80) return;
+
+      lastScrollY = currentY;
+
+
       const now = performance.now();
+
 
       if (
 
@@ -1059,6 +1114,7 @@
 
       }
 
+
       lastScrollEvent = now;
 
       randomBoundaryEvent();
@@ -1066,6 +1122,29 @@
     },
 
     { passive: true }
+
+  );
+
+
+  /* =======================================
+     OPTIONAL FOOTER BUTTON
+     ======================================= */
+
+  const earthquakeButton =
+    document.getElementById(
+      "generate-earthquake"
+    );
+
+
+  earthquakeButton?.addEventListener(
+
+    "click",
+
+    () => {
+
+      randomBoundaryEvent();
+
+    }
 
   );
 
@@ -1103,21 +1182,20 @@
 
       ]);
 
+
       landData = land;
 
       plateData = plates;
 
-
-      // Collect real plate boundary coordinates
-      // for scroll-triggered earthquakes.
-
       boundaryPoints = [];
+
 
       plateData.features.forEach(feature => {
 
         const geometry = feature.geometry;
 
         if (!geometry) return;
+
 
         if (geometry.type === "LineString") {
 
@@ -1126,6 +1204,7 @@
           );
 
         }
+
 
         if (geometry.type === "MultiLineString") {
 
@@ -1140,46 +1219,43 @@
       });
 
 
-      // Avoid triggering events beneath
-      // the map's text overlays.
-
-      boundaryPoints = boundaryPoints.filter(
-
-        ([lon, lat]) => {
-
-          return lat > -65 && lat < 68;
-
-        }
-
-      );
-
-
       mapReady = true;
+
+
+      updateVisibleBoundaries();
 
       drawStaticMap();
 
       render(performance.now());
 
 
-      if (statusText) {
+      if (
 
-        statusText.textContent = "Ready";
+        CONFIG.initialEvent &&
+
+        !reducedMotion.matches
+
+      ) {
+
+        setTimeout(
+
+          randomBoundaryEvent,
+
+          1200
+
+        );
 
       }
 
     } catch (error) {
 
       console.error(
-        "Unable to load geographic data:",
+        "Unable to load tectonic map:",
         error
       );
 
-      if (statusText) {
-
-        statusText.textContent =
-          "Map unavailable";
-
-      }
+      // The website remains usable with
+      // its regular off-white background.
 
     }
 
@@ -1190,17 +1266,53 @@
      RESPONSIVE RESIZING
      ======================================= */
 
-  const resizeObserver = new ResizeObserver(
+  let resizeTimer;
 
-    () => {
+
+  window.addEventListener("resize", () => {
+
+    clearTimeout(resizeTimer);
+
+    resizeTimer = setTimeout(() => {
+
+      events = [];
 
       resizeCanvas();
+
+    }, 120);
+
+  });
+
+
+  /* =======================================
+     REDUCED MOTION PREFERENCES
+     ======================================= */
+
+  reducedMotion.addEventListener(
+
+    "change",
+
+    event => {
+
+      if (event.matches) {
+
+        events = [];
+
+        if (animationId !== null) {
+
+          cancelAnimationFrame(animationId);
+
+          animationId = null;
+
+        }
+
+        render(performance.now());
+
+      }
 
     }
 
   );
-
-  resizeObserver.observe(canvas);
 
 
   /* =======================================
