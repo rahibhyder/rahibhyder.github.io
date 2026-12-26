@@ -274,29 +274,6 @@ strong {
   font-style: italic;
 }
 
-
-/* =========================================
-   THOUGHTS PAGE
-   ========================================= */
-
-.post-entry {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-
-  gap: 20px;
-  padding: 20px 0;
-
-  border-bottom: 1px solid var(--border);
-}
-
-.post-entry time {
-  color: var(--secondary);
-  font-size: 14px;
-  white-space: nowrap;
-}
-
-
 /* =========================================
    CONTACT PAGE
    ========================================= */
@@ -449,60 +426,10 @@ footer {
 }
 
 /* =========================================
-   BROWNIAN MOTION BACKGROUND
+   TECTONIC PLATES & SEISMIC WAVES
    ========================================= */
 
-html {
-  background-color: var(--background);
-}
-
-body {
-  position: relative;
-  isolation: isolate;
-  background: transparent;
-}
-
-#brownian-canvas {
-  position: fixed;
-
-  top: 0;
-  left: 0;
-
-  width: 100vw;
-  height: 100vh;
-
-  display: block;
-
-  z-index: -1;
-
-  pointer-events: none;
-}
-
-
-/* =========================================
-   HOMEPAGE SPACING
-   ========================================= */
-
-.intro {
-  max-width: 750px;
-  padding: 55px 0 35px;
-}
-
-.intro h1 {
-  margin-bottom: 25px;
-}
-
-.intro p {
-  font-size: 17px;
-  line-height: 1.8;
-}
-
-
-/* =========================================
-   BROWNIAN MOTION SECTION
-   ========================================= */
-
-.simulation {
+.tectonics-section {
   margin-top: 55px;
 
   padding: 35px 0 10px;
@@ -510,7 +437,12 @@ body {
   border-top: 1px solid var(--border);
 }
 
-.simulation-heading {
+
+/* =========================================
+   SECTION HEADING
+   ========================================= */
+
+.tectonics-heading {
   display: flex;
 
   justify-content: space-between;
@@ -521,36 +453,34 @@ body {
   margin-bottom: 10px;
 }
 
-.simulation-heading h2 {
-  font-size: 29px;
-  letter-spacing: -0.7px;
-
+.tectonics-heading h2 {
   margin: 0;
+
+  font-family: Georgia, serif;
+  font-size: 32px;
+  font-weight: normal;
+
+  letter-spacing: -1px;
 }
 
-.simulation-description {
-  font-size: 15px;
+.tectonics-description {
+  margin: 0 0 25px;
 
-  margin: 0 0 30px;
+  font-size: 15px;
 
   color: var(--secondary);
 }
 
 
 /* =========================================
-   PAUSE AND RESET BUTTONS
+   RESET BUTTON
    ========================================= */
 
-.simulation-buttons {
-  display: flex;
-  gap: 18px;
-}
+#seismic-reset {
+  padding: 5px 0;
 
-.simulation-buttons button {
   border: none;
   background: none;
-
-  padding: 5px 0;
 
   font-family: inherit;
   font-size: 14px;
@@ -558,138 +488,208 @@ body {
   color: var(--accent);
 
   cursor: pointer;
-
-  transition: color 0.2s ease;
 }
 
-.simulation-buttons button:hover {
+#seismic-reset:hover {
   color: var(--accent-hover);
 
   text-decoration: underline;
   text-underline-offset: 4px;
 }
 
-.simulation-buttons button:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 5px;
+
+/* =========================================
+   MAP CONTAINER
+   ========================================= */
+
+.tectonics-map {
+  position: relative;
+
+  width: 100%;
+
+  aspect-ratio: 2 / 1;
+
+  overflow: hidden;
+
+  border: 1px solid #233448;
+  border-radius: 14px;
+
+  background-color: #0b1422;
+
+  box-shadow:
+    0 5px 20px rgba(15, 30, 55, 0.08);
 }
 
 
 /* =========================================
-   SIMULATION CONTROLS
+   MAP CANVAS
    ========================================= */
 
-.simulation-controls {
-  display: grid;
+#tectonics-canvas {
+  display: block;
 
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 100%;
+  height: 100%;
 
-  gap: 40px;
+  cursor: crosshair;
+
+  touch-action: manipulation;
 }
 
-.control-group {
-  display: flex;
-  flex-direction: column;
-
-  gap: 10px;
-
-  min-width: 0;
+#tectonics-canvas:focus-visible {
+  outline: 2px solid #7dd3fc;
+  outline-offset: -4px;
 }
 
-.control-label {
-  display: flex;
 
-  justify-content: space-between;
+/* =========================================
+   MAP STATUS INDICATOR
+   ========================================= */
+
+.map-status {
+  position: absolute;
+
+  top: 17px;
+  left: 20px;
+
+  display: flex;
   align-items: center;
 
   gap: 8px;
 
-  font-size: 14px;
-}
-
-.control-label label {
-  color: var(--text);
-}
-
-.control-label output {
-  color: var(--accent);
+  color: #9cb4cb;
 
   font-family: "Courier New", monospace;
-  font-size: 13px;
+  font-size: 11px;
 
-  white-space: nowrap;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+
+  pointer-events: none;
+}
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+
+  border-radius: 50%;
+
+  background-color: #69d6bd;
+
+  box-shadow:
+    0 0 7px rgba(105, 214, 189, 0.45);
 }
 
 
 /* =========================================
-   SLIDER APPEARANCE
+   COORDINATES
    ========================================= */
 
-input[type="range"] {
-  appearance: none;
-  -webkit-appearance: none;
+.map-coordinates {
+  position: absolute;
 
-  width: 100%;
-  height: 4px;
+  top: 17px;
+  right: 20px;
 
-  margin: 9px 0;
+  color: #9cb4cb;
 
-  border-radius: 10px;
+  font-family: "Courier New", monospace;
+  font-size: 11px;
 
-  background: #d8dce6;
+  letter-spacing: 0.5px;
+
+  pointer-events: none;
+}
+
+
+/* =========================================
+   MAP LEGEND
+   ========================================= */
+
+.map-legend {
+  position: absolute;
+
+  bottom: 14px;
+  left: 20px;
+
+  display: flex;
+  align-items: center;
+
+  gap: 22px;
+
+  color: #a9bdd0;
+
+  font-family: "Courier New", monospace;
+  font-size: 11px;
+
+  pointer-events: none;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+
+  gap: 7px;
+}
+
+.legend-line {
+  display: inline-block;
+
+  width: 15px;
+  height: 1.5px;
+}
+
+.boundary-line {
+  background-color: #5cc8b2;
+}
+
+.p-wave-line {
+  background-color: #8bcaff;
+}
+
+.s-wave-line {
+  background-color: #e9bb76;
+}
+
+
+/* =========================================
+   SCIENTIFIC EXPLANATION
+   ========================================= */
+
+.tectonics-explanation {
+  margin-top: 15px;
+
+  padding: 10px 0;
+
+  border: none;
+}
+
+.tectonics-explanation summary {
+  font-size: 14px;
+
+  color: var(--accent);
 
   cursor: pointer;
 }
 
-input[type="range"]::-webkit-slider-thumb {
-  appearance: none;
-  -webkit-appearance: none;
-
-  width: 14px;
-  height: 14px;
-
-  border: none;
-  border-radius: 50%;
-
-  background-color: var(--accent);
-
-  cursor: grab;
-
-  transition: transform 0.2s ease;
+.tectonics-explanation summary:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
-input[type="range"]::-webkit-slider-thumb:hover {
-  transform: scale(1.25);
+.tectonics-explanation p {
+  max-width: 720px;
+
+  margin: 15px 0;
+
+  font-size: 15px;
+  line-height: 1.8;
 }
 
-input[type="range"]::-moz-range-thumb {
-  width: 14px;
-  height: 14px;
+.tectonics-explanation .map-attribution {
+  font-size: 12px;
 
-  border: none;
-  border-radius: 50%;
-
-  background-color: var(--accent);
-
-  cursor: grab;
-}
-
-input[type="range"]:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 7px;
-}
-
-
-/* =========================================
-   FOOTER
-   ========================================= */
-
-footer {
-  margin-top: 45px;
-}
-
-footer p {
-  margin: 0;
+  color: var(--secondary);
 }
 
 
@@ -697,40 +697,60 @@ footer p {
    MOBILE STYLING
    ========================================= */
 
-@media (max-width: 760px) {
+@media (max-width: 700px) {
 
-  .intro {
-    padding: 40px 0 25px;
-  }
-
-  .intro p {
-    font-size: 16px;
-  }
-
-  .simulation {
+  .tectonics-section {
     margin-top: 40px;
   }
 
-  .simulation-controls {
-    grid-template-columns: 1fr;
-
-    gap: 24px;
+  .tectonics-heading h2 {
+    font-size: 27px;
   }
 
-  .simulation-heading h2 {
-    font-size: 25px;
-  }
-
-  .simulation-description {
+  .tectonics-description {
     font-size: 14px;
   }
 
-  .simulation-buttons {
-    gap: 14px;
+  .tectonics-map {
+    border-radius: 10px;
   }
 
-  .control-label {
-    font-size: 15px;
+  .map-status {
+    top: 9px;
+    left: 10px;
+
+    font-size: 8px;
+
+    letter-spacing: 0.5px;
+  }
+
+  .status-dot {
+    width: 4px;
+    height: 4px;
+  }
+
+  .map-coordinates {
+    top: 9px;
+    right: 10px;
+
+    font-size: 8px;
+  }
+
+  .map-legend {
+    bottom: 7px;
+    left: 10px;
+
+    gap: 12px;
+
+    font-size: 8px;
+  }
+
+  .legend-item {
+    gap: 4px;
+  }
+
+  .legend-line {
+    width: 10px;
   }
 
 }
