@@ -1723,3 +1723,77 @@ footer p {
   }
 
 }
+
+/* =========================================
+   COLLAPSIBLE TEST SEASONS
+   ========================================= */
+
+.season-dropdown {
+
+  margin-bottom: 22px;
+
+  padding: 10px 0 20px;
+
+  border-bottom: 1px solid var(--border);
+
+}
+
+.season-heading {
+
+  font-family: Georgia, serif;
+
+  font-size: 32px;
+
+  font-weight: normal;
+
+  letter-spacing: -1px;
+
+  color: var(--text);
+
+  cursor: pointer;
+
+  user-select: none;
+
+}
+
+.season-heading:hover {
+
+  color: var(--accent);
+
+}
+
+.season-heading::marker {
+
+  font-size: 20px;
+
+  color: var(--accent);
+
+}
+
+.test-count {
+
+  margin-left: 12px;
+
+  font-family: Arial, sans-serif;
+
+  font-size: 14px;
+
+  font-weight: normal;
+
+  letter-spacing: normal;
+
+  color: #687587;
+
+}
+
+.season-dropdown[open] .season-heading {
+
+  margin-bottom: 12px;
+
+}
+
+.season-dropdown .test-entry:last-child {
+
+  border-bottom: none;
+
+}
