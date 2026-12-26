@@ -194,22 +194,34 @@ function createTest({
 }
 
 /* =========================================
-   GENERATE SEASONS AUTOMATICALLY
+   GENERATE COLLAPSIBLE SEASONS
    ========================================= */
 
 const archive = document.getElementById("test-archive");
 
 archive.innerHTML = Object.entries(seasons)
 
-  .map(([year, tests]) => `
+  .map(([year, tests], index) => `
 
-    <section class="test-year">
+    <details class="season-dropdown"
+             ${index === 0 ? "open" : ""}>
 
-      <h2>${year}</h2>
+      <summary class="season-heading">
+
+        ${year}
+
+        <span class="test-count">
+
+          ${tests.length}
+          ${tests.length === 1 ? "test" : "tests"}
+
+        </span>
+
+      </summary>
 
       ${tests.map(createTest).join("")}
 
-    </section>
+    </details>
 
   `)
 
